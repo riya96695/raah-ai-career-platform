@@ -76,3 +76,6 @@ frontend/src/
 ## Third-party services
 
 Google Gemini API, Google Fonts (Sora, Hind). No other external services.
+
+
+https://drive.google.com/file/d/1HYPpXgrSAyMnHxArpmarXMn_EYusOJ-1/view?usp=sharing
