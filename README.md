@@ -77,5 +77,5 @@ frontend/src/
 
 Google Gemini API, Google Fonts (Sora, Hind). No other external services.
 
-
-https://drive.google.com/file/d/1HYPpXgrSAyMnHxArpmarXMn_EYusOJ-1/view?usp=sharing
+**Live App:** https://raah-ai-career-platform.vercel.app  
+**Demo video:** https://drive.google.com/file/d/1HYPpXgrSAyMnHxArpmarXMn_EYusOJ-1/view?usp=sharing
