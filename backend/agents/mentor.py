@@ -32,10 +32,11 @@ def reply(context: dict, history: list, message: str) -> str:
                 for m in history]
     contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
     system = SYSTEM + json.dumps(context, ensure_ascii=False)
-    primary = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    fallback = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite")
+    primary = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    fallback = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+    models = list(dict.fromkeys([m for m in [primary, fallback, "gemini-3.5-flash-lite", "gemini-3.5-flash"] if m]))
     last = None
-    for model in [primary] + ([fallback] if fallback != primary else []):
+    for model in models:
         for attempt in range(3):
             try:
                 r = _get_client().models.generate_content(
@@ -48,6 +49,8 @@ def reply(context: dict, history: list, message: str) -> str:
                 last = Exception("empty reply")
             except Exception as e:  # noqa: BLE001
                 last = e
+                if "404" in str(e) or "NOT_FOUND" in str(e):
+                    break
                 if _is_transient(e):
                     time.sleep(2 * (attempt + 1))
     if last is not None and _is_transient(last):

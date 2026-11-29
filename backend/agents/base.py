@@ -45,9 +45,9 @@ def run_agent(db: Session, name: str, system: str, payload: dict,
     if cached:
         return schema.model_validate(cached.value)
 
-    primary = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    fallback = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite")
-    models = [primary] + ([fallback] if fallback and fallback != primary else [])
+    primary = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    fallback = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+    models = list(dict.fromkeys([m for m in [primary, fallback, "gemini-3.5-flash-lite", "gemini-3.5-flash"] if m]))
 
     last_err = None
     for model in models:                 # try the main model, then the lighter fallback
@@ -71,6 +71,8 @@ def run_agent(db: Session, name: str, system: str, payload: dict,
                 return data
             except Exception as e:  # noqa: BLE001
                 last_err = e
+                if "404" in str(e) or "NOT_FOUND" in str(e):
+                    break  # model unavailable for this key; try next model immediately
                 if _is_transient(e):
                     time.sleep(2 * (attempt + 1))  # busy server: wait 2s, 4s, 6s
                 # bad JSON / failed validation: retry straight away
